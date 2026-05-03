@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامج التمرين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080810">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="برنامج التمرين">
+<style>
+  :root {
+    --bg: #080810;
+    --push: #1e0a30;
+    --pull: #001e35;
+    --legs: #0d1e0d;
+    --rest: #111118;
+    --ap: #c060ff;
+    --al: #00c8ff;
+    --ag: #39d96b;
+    --ar: #444;
+    --text: #efefef;
+    --muted: #666;
+    --border: rgba(255,255,255,0.07);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Cairo',sans-serif; min-height:100vh; }
+
+  .tabs { display:flex; background:#0e0e18; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; }
+  .tab { flex:1; padding:14px 0; text-align:center; font-size:.85rem; font-weight:700; color:var(--muted); cursor:pointer; transition:.2s; border-bottom:3px solid transparent; }
+  .tab.active { color:var(--text); border-bottom-color:var(--ap); }
+
+  .page { display:none; padding:20px 16px 50px; }
+  .page.active { display:block; }
+
+  h1.plan-title { text-align:center; font-size:1.7rem; font-weight:900; margin-bottom:4px;
+    background:linear-gradient(120deg,var(--ap),var(--al)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  p.sub { text-align:center; color:var(--muted); font-size:.8rem; margin-bottom:22px; }
+
+  .week { display:flex; flex-direction:column; gap:12px; }
+  .day-card { border-radius:16px; padding:16px 18px; border:1px solid var(--border); animation:fadeUp .4s ease both; }
+  .day-card.push { background:var(--push); }
+  .day-card.pull { background:var(--pull); }
+  .day-card.legs { background:var(--legs); }
+  .day-card.rest { background:var(--rest); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .day-card:nth-child(1){animation-delay:.04s}.day-card:nth-child(2){animation-delay:.08s}
+  .day-card:nth-child(3){animation-delay:.12s}.day-card:nth-child(4){animation-delay:.16s}
+  .day-card:nth-child(5){animation-delay:.2s}.day-card:nth-child(6){animation-delay:.24s}
+
+  .day-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .day-name { font-size:1rem; font-weight:900; }
+  .badge { font-size:.65rem; font-weight:700; padding:3px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:.5px; }
+  .push .badge { background:rgba(192,96,255,.2); color:var(--ap); border:1px solid rgba(192,96,255,.35); }
+  .pull .badge { background:rgba(0,200,255,.15); color:var(--al); border:1px solid rgba(0,200,255,.3); }
+  .legs .badge { background:rgba(57,217,107,.15); color:var(--ag); border:1px solid rgba(57,217,107,.3); }
+  .rest .badge { background:rgba(255,255,255,.05); color:var(--ar); border:1px solid rgba(255,255,255,.1); }
+
+  .exs { display:flex; flex-direction:column; gap:7px; }
+  .ex-row { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:10px; background:rgba(255,255,255,.04); }
+  .ex-name { font-size:.88rem; font-weight:600; }
+  .ex-set { font-size:.78rem; font-weight:700; padding:2px 8px; border-radius:7px; }
+  .push .ex-set { background:rgba(192,96,255,.15); color:var(--ap); }
+  .pull .ex-set { background:rgba(0,200,255,.12); color:var(--al); }
+  .legs .ex-set { background:rgba(57,217,107,.12); color:var(--ag); }
+  .rest-txt { text-align:center; padding:6px 0; font-size:1.1rem; opacity:.4; }
+
+  .add-ex-row { display:flex; gap:6px; margin-top:10px; align-items:center; }
+  .add-ex-row input { background:rgba(255,255,255,.06); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:'Cairo',sans-serif; font-size:.82rem; padding:7px 10px; outline:none; direction:rtl; }
+  .add-ex-row input:focus { border-color:rgba(255,255,255,.2); }
+  .add-ex-name { flex:2; }
+  .add-ex-sets { flex:1; min-width:60px; }
+  .add-ex-btn { padding:7px 12px; border-radius:10px; border:none; background:linear-gradient(135deg,var(--ap),var(--al)); color:#000; font-family:'Cairo',sans-serif; font-size:.82rem; font-weight:900; cursor:pointer; white-space:nowrap; }
+  .ex-del { background:none; border:none; color:rgba(255,80,80,.5); font-size:.85rem; cursor:pointer; padding:0 4px; line-height:1; }
+
+  .log-header { text-align:center; margin-bottom:20px; }
+  .log-header h2 { font-size:1.6rem; font-weight:900; background:linear-gradient(120deg,var(--ag),var(--al)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .log-header p { color:var(--muted); font-size:.8rem; margin-top:3px; }
+
+  .progress-bar-wrap { background:rgba(255,255,255,.07); border-radius:20px; height:8px; margin-bottom:24px; overflow:hidden; }
+  .progress-bar { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--ag),var(--al)); transition:width .4s ease; }
+  .progress-label { text-align:center; font-size:.75rem; color:var(--muted); margin-top:6px; margin-bottom:20px; }
+
+  .days-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:28px; }
+  .grid-day { aspect-ratio:1; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; cursor:pointer; border:1.5px solid var(--border); background:rgba(255,255,255,.03); transition:.2s; user-select:none; }
+  .grid-day .d-num { font-size:1rem; font-weight:900; }
+  .grid-day.done-push { background:rgba(192,96,255,.2); border-color:rgba(192,96,255,.5); color:var(--ap); }
+  .grid-day.done-pull { background:rgba(0,200,255,.15); border-color:rgba(0,200,255,.4); color:var(--al); }
+  .grid-day.done-legs { background:rgba(57,217,107,.15); border-color:rgba(57,217,107,.4); color:var(--ag); }
+  .grid-day.done-rest { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.15); color:var(--muted); }
+  .grid-day.selected { outline:2px solid white; outline-offset:1px; }
+
+  .entry-panel { background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:18px; padding:18px; display:none; }
+  .entry-panel.open { display:block; }
+  .entry-panel h3 { font-size:1rem; font-weight:800; margin-bottom:14px; }
+
+  .type-btns { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .type-btn { padding:7px 16px; border-radius:10px; border:1.5px solid var(--border); background:transparent; color:var(--muted); font-family:'Cairo',sans-serif; font-size:.82rem; font-weight:700; cursor:pointer; transition:.2s; }
+  .type-btn.sel-push { background:rgba(192,96,255,.2); border-color:var(--ap); color:var(--ap); }
+  .type-btn.sel-pull { background:rgba(0,200,255,.15); border-color:var(--al); color:var(--al); }
+  .type-btn.sel-legs { background:rgba(57,217,107,.15); border-color:var(--ag); color:var(--ag); }
+  .type-btn.sel-rest { background:rgba(255,255,255,.07); border-color:#555; color:#aaa; }
+
+  .notes-area { width:100%; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:12px; color:var(--text); font-family:'Cairo',sans-serif; font-size:.88rem; padding:12px 14px; resize:none; min-height:90px; outline:none; direction:rtl; line-height:1.7; }
+  .notes-area:focus { border-color:rgba(255,255,255,.2); }
+  .notes-area::placeholder { color:var(--muted); }
+
+  .save-btn { margin-top:12px; width:100%; padding:12px; border-radius:12px; border:none; background:linear-gradient(135deg,var(--ap),var(--al)); color:#000; font-family:'Cairo',sans-serif; font-size:.92rem; font-weight:900; cursor:pointer; transition:.2s; }
+  .save-btn:active { opacity:.85; transform:scale(.98); }
+
+  .saved-note { margin-top:14px; padding:12px 14px; background:rgba(255,255,255,.04); border-radius:12px; font-size:.84rem; line-height:1.7; color:#ccc; white-space:pre-wrap; word-break:break-word; }
+  .saved-note .note-tag { font-size:.7rem; font-weight:700; margin-bottom:5px; }
+  .note-tag.push { color:var(--ap); }
+  .note-tag.pull { color:var(--al); }
+  .note-tag.legs { color:var(--ag); }
+  .note-tag.rest { color:var(--muted); }
+
+  .clear-btn { margin-top:8px; background:none; border:1px solid rgba(255,60,60,.3); color:rgba(255,100,100,.7); font-family:'Cairo',sans-serif; font-size:.75rem; padding:5px 12px; border-radius:8px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('plan')">📋 البرنامج</div>
+  <div class="tab" onclick="switchTab('log')">📅 سجل 365 يوم</div>
+</div>
+
+<!-- PLAN PAGE -->
+<div class="page active" id="page-plan">
+  <h1 class="plan-title">💪 البرنامج الأسبوعي</h1>
+  <p class="sub">Push / Pull / Legs · 5 أيام</p>
+  <div class="week" id="plan-week"></div>
+</div>
+
+<!-- LOG PAGE -->
+<div class="page" id="page-log">
+  <div class="log-header">
+    <h2>📅 سجل ٣٦٥ يوم</h2>
+    <p>اضغط على اليوم → اختار نوع التمرين → سجّل</p>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="prog-bar" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="prog-label">0 / 365 يوم</div>
+
+  <div id="stats-box" style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin-bottom:20px;">
+    <div style="font-size:.85rem;font-weight:800;margin-bottom:12px;color:var(--muted);">📊 الإحصائيات</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <input id="stats-input" type="number" min="1" max="365" placeholder="ادخل رقم اليوم" style="flex:1;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Cairo',sans-serif;font-size:.88rem;padding:9px 12px;outline:none;direction:rtl;" oninput="calcStats()">
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <div style="background:rgba(192,96,255,.12);border:1px solid rgba(192,96,255,.3);border-radius:12px;padding:10px;text-align:center;"><div style="font-size:.7rem;color:var(--ap);font-weight:700;">💜 Push</div><div id="s-push" style="font-size:1.3rem;font-weight:900;color:var(--ap);">—</div></div>
+      <div style="background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.3);border-radius:12px;padding:10px;text-align:center;"><div style="font-size:.7rem;color:var(--al);font-weight:700;">💙 Pull</div><div id="s-pull" style="font-size:1.3rem;font-weight:900;color:var(--al);">—</div></div>
+      <div style="background:rgba(57,217,107,.1);border:1px solid rgba(57,217,107,.3);border-radius:12px;padding:10px;text-align:center;"><div style="font-size:.7rem;color:var(--ag);font-weight:700;">💚 Legs</div><div id="s-legs" style="font-size:1.3rem;font-weight:900;color:var(--ag);">—</div></div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;text-align:center;"><div style="font-size:.7rem;color:var(--muted);font-weight:700;">😴 راحة</div><div id="s-rest" style="font-size:1.3rem;font-weight:900;color:#aaa;">—</div></div>
+    </div>
+  </div>
+
+  <button onclick="resetAll()" style="width:100%;margin-bottom:20px;padding:11px;border-radius:12px;border:1.5px solid rgba(255,60,60,.4);background:rgba(255,40,40,.08);color:rgba(255,100,100,.85);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;">🗑️ مسح كل البيانات والبدء من الأول</button>
+
+  <div class="days-grid" id="days-grid"></div>
+
+  <div class="entry-panel" id="entry-panel">
+    <h3 id="panel-title">اليوم 1</h3>
+    <div class="type-btns">
+      <button class="type-btn" onclick="selectType('push',this)">💜 Push</button>
+      <button class="type-btn" onclick="selectType('pull',this)">💙 Pull</button>
+      <button class="type-btn" onclick="selectType('legs',this)">💚 Legs</button>
+      <button class="type-btn" onclick="selectType('rest',this)">🖤 راحة</button>
+    </div>
+    <textarea class="notes-area" id="notes-input" placeholder="اكتب التمارين اللي اتمرنتها... مثلاً:&#10;بنش مستوي 3×12 — 80kg&#10;تراي كيبل 4×15&#10;كتف جانبي 3×15 — 12kg"></textarea>
+    <button class="save-btn" onclick="saveEntry()">💾 حفظ اليوم</button>
+    <button class="clear-btn" onclick="clearEntry()">🗑 مسح</button>
+  </div>
+</div>
+
+<script>
+  // ══ PLAN ══
+  var PLAN_KEY = 'gymPlanDays';
+  var DEFAULT_PLAN = [
+    { name:'السبت — Push A',    type:'push', exs:[{n:'بنش عالي',s:2},{n:'بنش مستوي',s:2},{n:'كتف جانبي',s:4},{n:'تراي',s:4}] },
+    { name:'الأحد — Pull A',    type:'pull', exs:[{n:'لاتس',s:6},{n:'ظهر',s:3},{n:'باي',s:4},{n:'كتف خلفي',s:3}] },
+    { name:'الاثنين — Legs',    type:'legs', exs:[{n:'ليج بريس / اسكواد',s:2},{n:'رفرفة أمامي',s:2},{n:'رفرفة خلفي',s:4},{n:'رجل سمانة',s:3}] },
+    { name:'الثلاثاء',           type:'rest', exs:[] },
+    { name:'الاربعاء — Push B', type:'push', exs:[{n:'بنش عالي',s:2},{n:'بنش مستوي',s:2},{n:'كتف جانبي',s:4},{n:'تراي',s:4}] },
+    { name:'الخميس — Pull B',   type:'pull', exs:[{n:'لاتس',s:6},{n:'ظهر',s:3},{n:'باي',s:4},{n:'كتف خلفي',s:4}] },
+    { name:'الجمعة',             type:'rest', exs:[] }
+  ];
+
+  var planDays = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null') || DEFAULT_PLAN;
+  function savePlan() { localStorage.setItem(PLAN_KEY, JSON.stringify(planDays)); }
+
+  function buildPlan() {
+    var week = document.getElementById('plan-week');
+    week.innerHTML = '';
+    planDays.forEach(function(day, di) {
+      var card = document.createElement('div');
+      card.className = 'day-card ' + day.type;
+      var inner = '<div class="day-header"><span class="day-name">' + day.name + '</span><span class="badge">' + {push:'Push',pull:'Pull',legs:'Legs',rest:'راحة'}[day.type] + '</span></div>';
+      if (day.type === 'rest') {
+        inner += '<div class="rest-txt">😴 يوم راحة</div>';
+      } else {
+        inner += '<div class="exs">';
+        day.exs.forEach(function(ex, ei) {
+          inner += '<div class="ex-row"><span class="ex-name">' + ex.n + '</span>'
+            + '<span style="display:flex;align-items:center;gap:6px;">'
+            + '<span class="ex-set">' + ex.s + ' سيت</span>'
+            + '<button class="ex-del" onclick="delEx(' + di + ',' + ei + ')">✕</button>'
+            + '</span></div>';
+        });
+        inner += '</div>';
+        inner += '<div class="add-ex-row">'
+          + '<input class="add-ex-name" id="en-' + di + '" type="text" placeholder="اسم التمرين" maxlength="40">'
+          + '<input class="add-ex-sets" id="es-' + di + '" type="number" min="1" max="20" placeholder="سيت">'
+          + '<button class="add-ex-btn" onclick="addEx(' + di + ')">➕</button>'
+          + '</div>';
+      }
+      card.innerHTML = inner;
+      week.appendChild(card);
+    });
+  }
+
+  function addEx(di) {
+    var nameEl = document.getElementById('en-' + di);
+    var setsEl = document.getElementById('es-' + di);
+    var name = nameEl.value.trim();
+    var sets = parseInt(setsEl.value);
+    if (!name) { nameEl.focus(); return; }
+    if (!sets || sets < 1) { setsEl.focus(); return; }
+    planDays[di].exs.push({n: name, s: sets});
+    savePlan();
+    buildPlan();
+  }
+
+  function delEx(di, ei) {
+    planDays[di].exs.splice(ei, 1);
+    savePlan();
+    buildPlan();
+  }
+
+  // ══ TABS ══
+  function switchTab(t) {
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
+    document.getElementById('page-' + t).classList.add('active');
+    document.querySelectorAll('.tab')[t === 'plan' ? 0 : 1].classList.add('active');
+  }
+
+  // ══ LOG ══
+  var STORE_KEY = 'gym30log';
+  var data = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+  var selectedDay = null;
+  var selectedType = null;
+
+  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+  function buildGrid() {
+    var grid = document.getElementById('days-grid');
+    grid.innerHTML = '';
+    for (var i = 1; i <= 365; i++) {
+      var d = data[i];
+      var el = document.createElement('div');
+      el.className = 'grid-day' + (d ? ' done-' + d.type : '');
+      el.id = 'gd-' + i;
+      el.innerHTML = '<span class="d-num">' + i + '</span><span>' + (d ? typeLabel(d.type) : '') + '</span>';
+      (function(n){ el.onclick = function(){ openDay(n); }; })(i);
+      grid.appendChild(el);
+    }
+    updateProgress();
+  }
+
+  function typeLabel(t) { return {push:'Push',pull:'Pull',legs:'Legs',rest:'😴'}[t] || ''; }
+
+  function updateProgress() {
+    var done = Object.keys(data).length;
+    var pct = Math.round((done / 365) * 100);
+    document.getElementById('prog-bar').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = done + ' / 365 يوم';
+  }
+
+  function openDay(n) {
+    selectedDay = n;
+    selectedType = data[n] ? data[n].type : null;
+    document.querySelectorAll('.grid-day').forEach(function(g){ g.classList.remove('selected'); });
+    document.getElementById('gd-' + n).classList.add('selected');
+    document.getElementById('panel-title').textContent = 'اليوم ' + n;
+    document.getElementById('notes-input').value = data[n] ? data[n].notes : '';
+    document.querySelectorAll('.type-btn').forEach(function(b){ b.className = 'type-btn'; });
+    if (selectedType) {
+      document.querySelectorAll('.type-btn').forEach(function(b){
+        if (b.textContent.toLowerCase().includes(selectedType) || (selectedType === 'rest' && b.textContent.includes('راحة')))
+          b.className = 'type-btn sel-' + selectedType;
+      });
+    }
+    var old = document.getElementById('saved-preview');
+    if (old) old.remove();
+    if (data[n] && data[n].notes) {
+      var prev = document.createElement('div');
+      prev.id = 'saved-preview';
+      prev.className = 'saved-note';
+      prev.innerHTML = '<div class="note-tag ' + data[n].type + '">' + typeLabel(data[n].type) + ' ✓</div>' + escHtml(data[n].notes);
+      document.getElementById('entry-panel').appendChild(prev);
+    }
+    document.getElementById('entry-panel').classList.add('open');
+    document.getElementById('entry-panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function selectType(t, btn) {
+    selectedType = t;
+    document.querySelectorAll('.type-btn').forEach(function(b){ b.className = 'type-btn'; });
+    btn.className = 'type-btn sel-' + t;
+  }
+
+  function saveEntry() {
+    if (!selectedDay) return;
+    if (!selectedType) { alert('اختار نوع التمرين الأول!'); return; }
+    var notes = document.getElementById('notes-input').value.trim();
+    data[selectedDay] = { type: selectedType, notes: notes };
+    save(); buildGrid(); openDay(selectedDay);
+  }
+
+  function clearEntry() {
+    if (!selectedDay) return;
+    delete data[selectedDay];
+    save(); buildGrid();
+    document.getElementById('entry-panel').classList.remove('open');
+    document.querySelectorAll('.grid-day').forEach(function(g){ g.classList.remove('selected'); });
+    selectedDay = null;
+  }
+
+  function calcStats() {
+    var n = parseInt(document.getElementById('stats-input').value);
+    if (!n || n < 1) { ['push','pull','legs','rest'].forEach(function(t){ document.getElementById('s-'+t).textContent='—'; }); return; }
+    var c = {push:0,pull:0,legs:0,rest:0};
+    for (var i = 1; i <= n; i++) { if (data[i] && data[i].type) c[data[i].type]++; }
+    document.getElementById('s-push').textContent = c.push;
+    document.getElementById('s-pull').textContent = c.pull;
+    document.getElementById('s-legs').textContent = c.legs;
+    document.getElementById('s-rest').textContent = c.rest;
+  }
+
+  function resetAll() {
+    if (!confirm('هتمسح كل البيانات وتبدأ من الأول، متأكد؟')) return;
+    data = {}; save(); selectedDay = null; selectedType = null;
+    document.getElementById('entry-panel').classList.remove('open');
+    ['push','pull','legs','rest'].forEach(function(t){ document.getElementById('s-'+t).textContent='—'; });
+    document.getElementById('stats-input').value = '';
+    buildGrid();
+  }
+
+  // ══ INIT ══
+  buildPlan();
+  buildGrid();
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
