@@ -33,7 +33,7 @@
   .tab { flex:1; padding:14px 0; text-align:center; font-size:.85rem; font-weight:700; color:var(--muted); cursor:pointer; transition:.2s; border-bottom:3px solid transparent; }
   .tab.active { color:var(--text); border-bottom-color:var(--ap); }
 
-  .page { display:none; padding:20px 16px 50px; }
+  .page { display:none; padding:20px 16px 50px; overflow-x:hidden; }
   .page.active { display:block; }
 
   h1.plan-title { text-align:center; font-size:1.7rem; font-weight:900; margin-bottom:4px;
@@ -84,8 +84,8 @@
   .progress-bar { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--ag),var(--al)); transition:width .4s ease; }
   .progress-label { text-align:center; font-size:.75rem; color:var(--muted); margin-top:6px; margin-bottom:20px; }
 
-  .days-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:28px; }
-  .grid-day { aspect-ratio:1; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; cursor:pointer; border:1.5px solid var(--border); background:rgba(255,255,255,.03); transition:.2s; user-select:none; }
+  .days-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-bottom:4px; width:100%; }
+  .grid-day { aspect-ratio:1; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:.6rem; font-weight:700; cursor:pointer; border:1.5px solid var(--border); background:rgba(255,255,255,.03); transition:.2s; user-select:none; min-width:0; }
   .grid-day .d-num { font-size:1rem; font-weight:900; }
   .grid-day.done-push { background:rgba(192,96,255,.2); border-color:rgba(192,96,255,.5); color:var(--ap); }
   .grid-day.done-pull { background:rgba(0,200,255,.15); border-color:rgba(0,200,255,.4); color:var(--al); }
@@ -118,7 +118,24 @@
   .note-tag.legs { color:var(--ag); }
   .note-tag.rest { color:var(--muted); }
 
+  .plan-type-btn { width:100%; padding:22px; border-radius:18px; border:1.5px solid var(--border); font-family:'Cairo',sans-serif; font-size:1.4rem; font-weight:900; cursor:pointer; transition:.2s; }
+  .plan-type-btn:active { transform:scale(.97); opacity:.85; }
+  .push-btn { background:var(--push); border-color:rgba(192,96,255,.4); color:var(--ap); }
+  .pull-btn { background:var(--pull); border-color:rgba(0,200,255,.35); color:var(--al); }
+  .legs-btn { background:var(--legs); border-color:rgba(57,217,107,.35); color:var(--ag); }
+  .rest-btn { background:var(--rest); border-color:rgba(255,255,255,.12); color:#aaa; }
+
+  .week-block { margin-bottom:20px; width:100%; overflow:hidden; }
+  .week-label { font-size:.78rem; font-weight:800; color:var(--muted); margin-bottom:10px; padding:6px 12px; background:rgba(255,255,255,.04); border-radius:8px; display:flex; justify-content:space-between; align-items:center; }
+  .week-count { font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:6px; background:rgba(57,217,107,.15); color:var(--ag); }
+
   .clear-btn { margin-top:8px; background:none; border:1px solid rgba(255,60,60,.3); color:rgba(255,100,100,.7); font-family:'Cairo',sans-serif; font-size:.75rem; padding:5px 12px; border-radius:8px; cursor:pointer; }
+  .start-banner { background:rgba(192,96,255,.1); border:1px solid rgba(192,96,255,.3); border-radius:16px; padding:18px; margin-bottom:20px; }
+  .start-banner h3 { font-size:.95rem; font-weight:800; color:var(--ap); margin-bottom:8px; }
+  .start-banner p { font-size:.78rem; color:var(--muted); margin-bottom:14px; }
+  .start-banner input[type="date"] { background:rgba(255,255,255,.07); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:'Cairo',sans-serif; font-size:.88rem; padding:9px 12px; outline:none; width:100%; margin-bottom:10px; }
+  .start-banner button { width:100%; padding:11px; border-radius:10px; border:none; background:linear-gradient(135deg,var(--ap),var(--al)); color:#000; font-family:'Cairo',sans-serif; font-size:.9rem; font-weight:900; cursor:pointer; }
+  .grid-day.today-glow { outline:2px solid var(--ap); outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -130,8 +147,8 @@
 
 <!-- PLAN PAGE -->
 <div class="page active" id="page-plan">
-  <h1 class="plan-title">💪 البرنامج الأسبوعي</h1>
-  <p class="sub">Push / Pull / Legs · 5 أيام</p>
+  <h1 class="plan-title">💪 البرنامج</h1>
+  <p class="sub">Push / Pull / Legs</p>
   <div class="week" id="plan-week"></div>
 </div>
 
@@ -162,15 +179,22 @@
 
   <button onclick="resetAll()" style="width:100%;margin-bottom:20px;padding:11px;border-radius:12px;border:1.5px solid rgba(255,60,60,.4);background:rgba(255,40,40,.08);color:rgba(255,100,100,.85);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;">🗑️ مسح كل البيانات والبدء من الأول</button>
 
-  <div class="days-grid" id="days-grid"></div>
+  <div id="start-date-banner" class="start-banner" style="display:none;">
+    <h3>📅 من إمتى بدأت البرنامج؟</h3>
+    <p>عشان يتحسبلك التاريخ الحقيقي لكل يوم</p>
+    <input type="date" id="start-date-input">
+    <button onclick="saveStartDate()">✅ حفظ تاريخ البداية</button>
+  </div>
+
+  <div id="days-grid" style="display:flex;flex-direction:column;gap:0;"></div>
 
   <div class="entry-panel" id="entry-panel">
     <h3 id="panel-title">اليوم 1</h3>
     <div class="type-btns">
-      <button class="type-btn" onclick="selectType('push',this)">💜 Push</button>
-      <button class="type-btn" onclick="selectType('pull',this)">💙 Pull</button>
-      <button class="type-btn" onclick="selectType('legs',this)">💚 Legs</button>
-      <button class="type-btn" onclick="selectType('rest',this)">🖤 راحة</button>
+      <button class="type-btn" data-type="push" onclick="selectType('push',this)">💜 Push</button>
+      <button class="type-btn" data-type="pull" onclick="selectType('pull',this)">💙 Pull</button>
+      <button class="type-btn" data-type="legs" onclick="selectType('legs',this)">💚 Legs</button>
+      <button class="type-btn" data-type="rest" onclick="selectType('rest',this)">🖤 راحة</button>
     </div>
     <textarea class="notes-area" id="notes-input" placeholder="اكتب التمارين اللي اتمرنتها... مثلاً:&#10;بنش مستوي 3×12 — 80kg&#10;تراي كيبل 4×15&#10;كتف جانبي 3×15 — 12kg"></textarea>
     <button class="save-btn" onclick="saveEntry()">💾 حفظ اليوم</button>
@@ -179,16 +203,20 @@
 </div>
 
 <script>
+  // ══ TABS ══
+  function switchTab(t) {
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
+    document.getElementById('page-' + t).classList.add('active');
+    document.querySelectorAll('.tab')[t === 'plan' ? 0 : 1].classList.add('active');
+  }
+
   // ══ PLAN ══
-  var PLAN_KEY = 'gymPlanDays';
+  var PLAN_KEY = 'gymPlanDays3';
   var DEFAULT_PLAN = [
-    { name:'السبت — Push A',    type:'push', exs:[{n:'بنش عالي',s:2},{n:'بنش مستوي',s:2},{n:'كتف جانبي',s:4},{n:'تراي',s:4}] },
-    { name:'الأحد — Pull A',    type:'pull', exs:[{n:'لاتس',s:6},{n:'ظهر',s:3},{n:'باي',s:4},{n:'كتف خلفي',s:3}] },
-    { name:'الاثنين — Legs',    type:'legs', exs:[{n:'ليج بريس / اسكواد',s:2},{n:'رفرفة أمامي',s:2},{n:'رفرفة خلفي',s:4},{n:'رجل سمانة',s:3}] },
-    { name:'الثلاثاء',           type:'rest', exs:[] },
-    { name:'الاربعاء — Push B', type:'push', exs:[{n:'بنش عالي',s:2},{n:'بنش مستوي',s:2},{n:'كتف جانبي',s:4},{n:'تراي',s:4}] },
-    { name:'الخميس — Pull B',   type:'pull', exs:[{n:'لاتس',s:6},{n:'ظهر',s:3},{n:'باي',s:4},{n:'كتف خلفي',s:4}] },
-    { name:'الجمعة',             type:'rest', exs:[] }
+    { name:'Push', type:'push', exs:[{n:'بنش عالي',s:3},{n:'بنش مستوي',s:3},{n:'كتف جانبي',s:4},{n:'تراي كيبل',s:4}] },
+    { name:'Pull', type:'pull', exs:[{n:'لاتس',s:4},{n:'ظهر',s:3},{n:'باي',s:4},{n:'كتف خلفي',s:3}] },
+    { name:'Legs', type:'legs', exs:[{n:'ليج بريس',s:3},{n:'رفرفة أمامي',s:3},{n:'رفرفة خلفي',s:4},{n:'سمانة',s:4}] }
   ];
 
   var planDays = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null') || DEFAULT_PLAN;
@@ -200,25 +228,23 @@
     planDays.forEach(function(day, di) {
       var card = document.createElement('div');
       card.className = 'day-card ' + day.type;
-      var inner = '<div class="day-header"><span class="day-name">' + day.name + '</span><span class="badge">' + {push:'Push',pull:'Pull',legs:'Legs',rest:'راحة'}[day.type] + '</span></div>';
-      if (day.type === 'rest') {
-        inner += '<div class="rest-txt">😴 يوم راحة</div>';
-      } else {
-        inner += '<div class="exs">';
-        day.exs.forEach(function(ex, ei) {
-          inner += '<div class="ex-row"><span class="ex-name">' + ex.n + '</span>'
-            + '<span style="display:flex;align-items:center;gap:6px;">'
-            + '<span class="ex-set">' + ex.s + ' سيت</span>'
-            + '<button class="ex-del" onclick="delEx(' + di + ',' + ei + ')">✕</button>'
-            + '</span></div>';
-        });
-        inner += '</div>';
-        inner += '<div class="add-ex-row">'
-          + '<input class="add-ex-name" id="en-' + di + '" type="text" placeholder="اسم التمرين" maxlength="40">'
-          + '<input class="add-ex-sets" id="es-' + di + '" type="number" min="1" max="20" placeholder="سيت">'
-          + '<button class="add-ex-btn" onclick="addEx(' + di + ')">➕</button>'
-          + '</div>';
-      }
+      var colorMap = {push:'var(--ap)',pull:'var(--al)',legs:'var(--ag)'};
+      var labelMap = {push:'Push',pull:'Pull',legs:'Legs'};
+      var inner = '<div class="day-header"><span class="day-name">' + day.name + '</span><span class="badge">' + labelMap[day.type] + '</span></div>';
+      inner += '<div class="exs">';
+      day.exs.forEach(function(ex, ei) {
+        inner += '<div class="ex-row"><span class="ex-name">' + ex.n + '</span>'
+          + '<span style="display:flex;align-items:center;gap:6px;">'
+          + '<span class="ex-set">' + ex.s + ' سيت</span>'
+          + '<button class="ex-del" onclick="delEx(' + di + ',' + ei + ')">✕</button>'
+          + '</span></div>';
+      });
+      inner += '</div>';
+      inner += '<div class="add-ex-row">'
+        + '<input class="add-ex-name" id="en-' + di + '" type="text" placeholder="اسم التمرين" maxlength="40">'
+        + '<input class="add-ex-sets" id="es-' + di + '" type="number" min="1" max="20" placeholder="سيت">'
+        + '<button class="add-ex-btn" onclick="addEx(' + di + ')">➕</button>'
+        + '</div>';
       card.innerHTML = inner;
       week.appendChild(card);
     });
@@ -232,22 +258,51 @@
     if (!name) { nameEl.focus(); return; }
     if (!sets || sets < 1) { setsEl.focus(); return; }
     planDays[di].exs.push({n: name, s: sets});
-    savePlan();
-    buildPlan();
+    savePlan(); buildPlan();
   }
 
   function delEx(di, ei) {
     planDays[di].exs.splice(ei, 1);
-    savePlan();
-    buildPlan();
+    savePlan(); buildPlan();
   }
 
-  // ══ TABS ══
-  function switchTab(t) {
-    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-    document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
-    document.getElementById('page-' + t).classList.add('active');
-    document.querySelectorAll('.tab')[t === 'plan' ? 0 : 1].classList.add('active');
+  // ══ DATE HELPERS ══
+  var START_DATE = localStorage.getItem('gymStartDate') || null;
+
+  function getStartDate() {
+    if (!START_DATE) {
+      // لو مفيش تاريخ بداية، نسأل المستخدم
+      var stored = localStorage.getItem('gymStartDate');
+      if (stored) { START_DATE = stored; return new Date(stored); }
+      return null;
+    }
+    return new Date(START_DATE);
+  }
+
+  function getTodayDayNum() {
+    var start = getStartDate();
+    if (!start) return -1;
+    var today = new Date();
+    today.setHours(0,0,0,0);
+    start.setHours(0,0,0,0);
+    var diff = Math.floor((today - start) / 86400000) + 1;
+    return diff;
+  }
+
+  function dayNumToDate(n) {
+    var start = getStartDate();
+    if (!start) return null;
+    var d = new Date(start);
+    d.setDate(d.getDate() + n - 1);
+    return d;
+  }
+
+  var AR_DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var AR_MONTHS = ['يناير','فبراير','مارس','إبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+  function formatDate(d) {
+    if (!d) return '';
+    return AR_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
   }
 
   // ══ LOG ══
@@ -261,15 +316,65 @@
   function buildGrid() {
     var grid = document.getElementById('days-grid');
     grid.innerHTML = '';
-    for (var i = 1; i <= 365; i++) {
-      var d = data[i];
-      var el = document.createElement('div');
-      el.className = 'grid-day' + (d ? ' done-' + d.type : '');
-      el.id = 'gd-' + i;
-      el.innerHTML = '<span class="d-num">' + i + '</span><span>' + (d ? typeLabel(d.type) : '') + '</span>';
-      (function(n){ el.onclick = function(){ openDay(n); }; })(i);
-      grid.appendChild(el);
+
+    // الأسبوع = 6 أيام (السبت → الخميس)، بدون الجمعة
+    var totalWeeks = Math.ceil(365 / 6);
+    for (var week = 0; week < totalWeeks; week++) {
+      var startDay = week * 6 + 1;
+      if (startDay > 365) break;
+
+      // count training days in this week
+      var trainCount = 0;
+      for (var wi = startDay; wi < startDay + 6 && wi <= 365; wi++) {
+        if (data[wi] && data[wi].type && data[wi].type !== 'rest') trainCount++;
+      }
+
+      var weekBlock = document.createElement('div');
+      weekBlock.className = 'week-block';
+
+      var weekLabel = document.createElement('div');
+      weekLabel.className = 'week-label';
+      var endDay = Math.min(startDay + 5, 365);
+
+      var startDate = dayNumToDate(startDay);
+      var endDate = dayNumToDate(endDay);
+      var dateRange = '';
+      if (startDate && endDate) {
+        dateRange = startDate.getDate() + ' ' + AR_MONTHS[startDate.getMonth()] + ' — ' + endDate.getDate() + ' ' + AR_MONTHS[endDate.getMonth()];
+      }
+
+      weekLabel.innerHTML = '<span>الأسبوع ' + (week+1) + (dateRange ? ' · ' + dateRange : '') + '</span>'
+        + (trainCount > 0 ? '<span class="week-count">🏋️ ' + trainCount + ' أيام</span>' : '<span class="week-count" style="background:rgba(255,255,255,.06);color:var(--muted);">لم يبدأ</span>');
+      weekBlock.appendChild(weekLabel);
+
+      var miniGrid = document.createElement('div');
+      miniGrid.className = 'days-grid';
+
+      for (var i = startDay; i < startDay + 6 && i <= 365; i++) {
+        var d = data[i];
+        var el = document.createElement('div');
+        el.className = 'grid-day' + (d ? ' done-' + d.type : '') + (i === getTodayDayNum() ? ' today-glow' : '');
+        el.id = 'gd-' + i;
+
+        var dayDate = dayNumToDate(i);
+        var dayName = '';
+        var dateStr = '';
+        if (dayDate) {
+          dayName = AR_DAYS[dayDate.getDay()].substring(0,3); // اختصار
+          dateStr = dayDate.getDate() + '/' + (dayDate.getMonth()+1);
+        }
+
+        el.innerHTML = '<span class="d-num">' + i + '</span>'
+          + (dateStr ? '<span style="font-size:.55rem;opacity:.7;">' + dateStr + '</span>' : '')
+          + '<span>' + (d ? typeLabel(d.type) : '') + '</span>';
+        (function(n){ el.onclick = function(){ openDay(n); }; })(i);
+        miniGrid.appendChild(el);
+      }
+
+      weekBlock.appendChild(miniGrid);
+      grid.appendChild(weekBlock);
     }
+
     updateProgress();
   }
 
@@ -286,13 +391,18 @@
     selectedDay = n;
     selectedType = data[n] ? data[n].type : null;
     document.querySelectorAll('.grid-day').forEach(function(g){ g.classList.remove('selected'); });
-    document.getElementById('gd-' + n).classList.add('selected');
-    document.getElementById('panel-title').textContent = 'اليوم ' + n;
+    var gd = document.getElementById('gd-' + n);
+    if (gd) gd.classList.add('selected');
+
+    var dayDate = dayNumToDate(n);
+    var title = 'اليوم ' + n;
+    if (dayDate) title += ' · ' + formatDate(dayDate);
+    document.getElementById('panel-title').textContent = title;
     document.getElementById('notes-input').value = data[n] ? data[n].notes : '';
     document.querySelectorAll('.type-btn').forEach(function(b){ b.className = 'type-btn'; });
     if (selectedType) {
       document.querySelectorAll('.type-btn').forEach(function(b){
-        if (b.textContent.toLowerCase().includes(selectedType) || (selectedType === 'rest' && b.textContent.includes('راحة')))
+        if (b.getAttribute('data-type') === selectedType)
           b.className = 'type-btn sel-' + selectedType;
       });
     }
@@ -348,15 +458,35 @@
   function resetAll() {
     if (!confirm('هتمسح كل البيانات وتبدأ من الأول، متأكد؟')) return;
     data = {}; save(); selectedDay = null; selectedType = null;
-    document.getElementById('entry-panel').classList.remove('open');
+    var ep = document.getElementById('entry-panel');
+    ep.classList.remove('open');
+    ep.style.display = '';
     ['push','pull','legs','rest'].forEach(function(t){ document.getElementById('s-'+t).textContent='—'; });
     document.getElementById('stats-input').value = '';
+    buildGrid();
+  }
+
+  // ══ SET START DATE ══
+  function checkStartDate() {
+    if (!localStorage.getItem('gymStartDate')) {
+      var banner = document.getElementById('start-date-banner');
+      if (banner) banner.style.display = 'block';
+    }
+  }
+
+  function saveStartDate() {
+    var val = document.getElementById('start-date-input').value;
+    if (!val) { alert('اختار تاريخ البداية!'); return; }
+    localStorage.setItem('gymStartDate', val);
+    START_DATE = val;
+    document.getElementById('start-date-banner').style.display = 'none';
     buildGrid();
   }
 
   // ══ INIT ══
   buildPlan();
   buildGrid();
+  checkStartDate();
 
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>

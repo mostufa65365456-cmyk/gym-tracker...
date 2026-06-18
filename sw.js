@@ -1,4 +1,4 @@
-const CACHE = 'gym-v1';
+const CACHE = 'gym-v2';
 const FILES = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', function(e) {
